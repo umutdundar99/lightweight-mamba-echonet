@@ -1,0 +1,14 @@
+{
+  "model": "mamba",
+  "split": "val",
+  "num_samples": 12,
+  "mae": 15.795580863952637,
+  "rmse": 17.863916397094727,
+  "pearson": -0.20711100101470947,
+  "r2": -0.1148674488067627,
+  "params_total": 14567489,
+  "params_trainable": 14567489,
+  "latency_ms_mean": 9.655291214585304,
+  "latency_ms_std": 1.610656501725316,
+  "throughput_videos_per_s": 103.57015420616187
+}

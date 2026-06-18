@@ -1,0 +1,4 @@
+type: resnet18
+pretrained: true
+finetune: full
+embed_dim: 512

@@ -1,0 +1,11 @@
+_target_: src.data.datamodule.EchoNetDataModule
+video_dir: Videos
+file_list: dataset/FileList.csv
+num_frames: 32
+frame_size: 112
+batch_size: 16
+num_workers: 4
+pin_memory: true
+persistent_workers: true
+train_random_start: true
+cache_dir: null

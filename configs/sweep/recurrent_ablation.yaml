@@ -1,0 +1,5 @@
+script: scripts/train.py
+grid:
+  model: [lstm, gru]
+  model.sequence.hidden_dim: [128, 256]
+  model.sequence.num_layers: [1, 2]

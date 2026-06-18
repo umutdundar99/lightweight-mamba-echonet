@@ -1,0 +1,18 @@
+# torch and torchvision are expected to be preinstalled with a CUDA build.
+# On a fresh CPU/GPU setup, install them from the official index first, e.g.:
+#   pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+torch==2.6.0
+torchvision==0.21.0
+pytorch-lightning==2.6.1
+torchmetrics==1.9.0
+hydra-core==1.3.3
+omegaconf==2.3.1
+mambapy==1.2.0
+opencv-python==4.8.1.78
+pandas==2.3.3
+numpy==1.26.4
+scipy==1.16.3
+scikit-learn==1.3.2
+matplotlib==3.9.2
+einops==0.8.2
+pytest==8.3.3

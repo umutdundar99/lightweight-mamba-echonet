@@ -1,0 +1,4 @@
+name: frame_avg
+pooling: mean
+sequence:
+  type: frame_avg

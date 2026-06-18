@@ -1,0 +1,8 @@
+script: scripts/train.py
+base_overrides:
+  - trainer=default
+runs:
+  - {model: frame_avg}
+  - {model: mamba, model.sequence.n_layers: 2}
+  - {model: lstm, model.sequence.hidden_dim: 452}
+  - {model: gru, model.sequence.hidden_dim: 518}

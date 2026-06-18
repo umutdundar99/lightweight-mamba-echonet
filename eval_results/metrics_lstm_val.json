@@ -1,0 +1,14 @@
+{
+  "model": "lstm",
+  "split": "val",
+  "num_samples": 12,
+  "mae": 14.239173889160156,
+  "rmse": 16.987682342529297,
+  "pearson": 0.22410057485103607,
+  "r2": -0.008180022239685059,
+  "params_total": 12491585,
+  "params_trainable": 12491585,
+  "latency_ms_mean": 6.540463306009769,
+  "latency_ms_std": 0.7429245160892606,
+  "throughput_videos_per_s": 152.89436744964843
+}

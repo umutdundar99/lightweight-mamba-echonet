@@ -1,0 +1,33 @@
+defaults:
+  - data: echonet
+  - model: frame_avg
+  - model/encoder: resnet18
+  - model/head: linear
+  - optimizer: adamw
+  - trainer: default
+  - logger: none
+  - _self_
+
+seed: 1234
+deterministic: false
+loss: mse
+
+experiment_name: ${model.name}_seed${seed}
+
+eval:
+  ckpt_path: ???
+  split: test
+  output_dir: eval_results
+  latency_repeats: 30
+  limit_batches: null
+
+paths:
+  output_dir: outputs
+
+hydra:
+  run:
+    dir: ${paths.output_dir}/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  sweep:
+    dir: ${paths.output_dir}/multirun/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  job:
+    chdir: false

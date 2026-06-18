@@ -1,0 +1,5 @@
+# @package _global_
+defaults:
+  - override /model: gru
+
+seed: 1234

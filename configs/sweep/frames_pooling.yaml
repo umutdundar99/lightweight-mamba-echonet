@@ -1,0 +1,6 @@
+script: scripts/train.py
+base_overrides:
+  - model=mamba
+grid:
+  data.num_frames: [16, 32]
+  model.pooling: [mean, last, max]

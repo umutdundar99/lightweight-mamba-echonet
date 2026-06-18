@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+outputs/
+multirun/
+wandb/
+*.ckpt
+.cache/
+
+Videos/
+*.avi
+cache/

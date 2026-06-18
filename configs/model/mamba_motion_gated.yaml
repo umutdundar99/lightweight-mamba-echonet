@@ -1,0 +1,11 @@
+name: mamba_motion_gated
+pooling: mean
+sequence:
+  type: mamba_motion_gated
+  n_layers: 2
+  d_state: 16
+  expand_factor: 2
+  d_conv: 4
+  dropout: 0.1
+  bidirectional: false
+  use_second_order: false

@@ -1,0 +1,6 @@
+script: scripts/train.py
+base_overrides:
+  - model=mamba_motion_gated
+grid:
+  model.sequence.use_second_order: [false, true]
+  seed: [1, 2, 3]

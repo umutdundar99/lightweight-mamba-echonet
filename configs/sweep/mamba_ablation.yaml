@@ -1,0 +1,6 @@
+script: scripts/train.py
+base_overrides:
+  - model=mamba
+grid:
+  model.sequence.n_layers: [1, 2, 3]
+  model.sequence.d_state: [8, 16, 32]

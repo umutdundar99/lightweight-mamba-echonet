@@ -1,0 +1,6 @@
+script: scripts/train.py
+base_overrides:
+  - trainer=default
+grid:
+  model: [mamba, mamba_motion_gated]
+  seed: [1, 2, 3]

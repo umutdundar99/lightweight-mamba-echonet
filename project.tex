@@ -1,0 +1,147 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{cite}
+
+\title{Temporal Mamba for Ejection Fraction Regression from Echocardiography Videos}
+
+\author{
+\IEEEauthorblockN{Umut D\"{u}ndar}
+\IEEEauthorblockA{
+\textit{Data Informatics} \\
+\textit{Graduate School of Informatics} \\
+\textit{Middle East Technical University, T\"{u}rkiye} \\
+dundar.umut@metu.edu.tr}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Left ventricular ejection fraction (EF) is one of the most important indicators of cardiac systolic function and is routinely estimated from echocardiography videos. Unlike static image recognition problems, EF estimation is inherently temporal because it depends on the contraction and relaxation pattern of the heart across time. In this project, we propose a lightweight sequence modeling framework for end-to-end EF regression from echocardiography videos using a temporal Mamba architecture. A compact spatial encoder first extracts frame-level visual embeddings, and a temporal Mamba module then models the ordered sequence of these embeddings to estimate EF. The project is motivated by the recent success of selective state space models as efficient alternatives to recurrent neural networks and transformers. We will evaluate whether Mamba can provide a strong and computationally efficient sequence backbone for cardiac ultrasound analysis on the EchoNet-Dynamic dataset, and compare it against frame-wise and recurrent baselines.
+\end{abstract}
+
+\section{Introduction}
+Sequence modeling has traditionally been dominated by recurrent neural networks (RNNs), which update a hidden state as
+\begin{equation}
+h_t = \phi(W_h h_{t-1} + W_x x_t + b),
+\end{equation}
+where $x_t$ is the input at time step $t$ and $h_t$ is the hidden state. Although RNNs can process temporal data, they often struggle with long-range dependency preservation and unstable gradient flow. Long Short-Term Memory (LSTM) networks address this problem through gated memory updates, allowing the model to selectively retain or forget information over time \cite{lstm}. However, LSTMs remain inherently recurrent and may be less efficient for long sequences.
+
+State space models (SSMs) provide an alternative view of sequence modeling by describing the evolution of a latent dynamical state. In continuous time, an SSM can be written as
+\begin{equation}
+\dot{h}(t) = A h(t) + B x(t), \qquad y(t) = C h(t) + D x(t),
+\end{equation}
+which, after discretization, becomes
+\begin{equation}
+h_t = \bar{A} h_{t-1} + \bar{B} x_t, \qquad y_t = C h_t.
+\end{equation}
+Mamba builds on this idea through a selective state space formulation, where parts of the state update become input-dependent, enabling content-aware propagation and forgetting while preserving linear sequence scaling \cite{mamba}. This makes Mamba attractive for efficient temporal modeling.
+
+In this project, we do not directly use a full Vision Mamba backbone over image patches \cite{vim} or a large general-purpose VideoMamba architecture \cite{videomamba}. Instead, we use Mamba specifically as a temporal sequence module: each echocardiography frame is first converted into a compact visual embedding, and the ordered sequence of frame embeddings is then processed by Mamba. This design is lightweight, interpretable, and well aligned with the objective of sequential modeling in medical video analysis.
+
+\section{Problem Definition}
+The selected task is end-to-end regression of ejection fraction from echocardiography videos. Let
+\begin{equation}
+V = \{I_1, I_2, \dots, I_T\}
+\end{equation}
+denote an input ultrasound video of $T$ ordered frames. The model predicts a scalar EF value
+\begin{equation}
+\hat{y} = f(V).
+\end{equation}
+This problem is intrinsically sequential because EF does not arise from a single image alone; rather, it reflects the volumetric change of the left ventricle between contraction and relaxation phases. Therefore, the main challenge is to learn a temporal representation that captures cardiac motion efficiently and robustly.
+
+Figure \ref{fig:ef_formula} illustrates the clinical motivation of the task. EF is derived from end-diastolic volume (EDV) and end-systolic volume (ESV), and thus depends on motion across the cardiac cycle rather than on static appearance alone.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{echonet_ef_overview.png}
+\caption{Illustration of EF estimation from echocardiography sequences. EF is defined from end-diastolic volume (EDV) and end-systolic volume (ESV). Image adapted from the EchoNet-Dynamic website \cite{echonetweb}.}
+\label{fig:ef_formula}
+\end{figure}
+
+\section{Methodology}
+The proposed framework contains three main components: a frame encoder, a temporal Mamba sequence model, and a regression head.
+
+First, each frame $I_t$ is passed through a lightweight 2D spatial encoder $E(\cdot)$ to obtain a compact visual representation
+\begin{equation}
+z_t = E(I_t), \qquad z_t \in \mathbb{R}^d.
+\end{equation}
+This stage extracts spatial information such as chamber boundaries and myocardial appearance while keeping the representation compact.
+
+Second, the sequence of frame embeddings
+\begin{equation}
+Z = \{z_1, z_2, \dots, z_T\}
+\end{equation}
+is processed by a temporal Mamba module. In simplified form, the selective state update can be written as
+\begin{equation}
+h_t = \bar{A}_t h_{t-1} + \bar{B}_t z_t, \qquad o_t = C_t h_t,
+\end{equation}
+where the effective parameters are conditioned on the current input. This allows the model to emphasize diagnostically relevant temporal events while suppressing less informative ones. In our design, Mamba is used purely along the temporal axis, not as a vision backbone over spatial patch sequences.
+
+Third, the sequence outputs are aggregated into a video-level representation by temporal pooling,
+\begin{equation}
+h_{\mathrm{video}} = \mathrm{Pool}(o_1, o_2, \dots, o_T),
+\end{equation}
+and a regression head produces the final EF estimate
+\begin{equation}
+\hat{y} = W h_{\mathrm{video}} + b.
+\end{equation}
+
+The model will be trained end-to-end using a regression loss, with mean squared error as the primary optimization objective. The central hypothesis is that Mamba can model cardiac motion more effectively and efficiently than standard recurrent baselines.
+
+\section{Dataset}
+The experiments will be conducted on EchoNet-Dynamic, a large public dataset of apical four-chamber echocardiography videos with expert-derived cardiac function labels \cite{echonet}. Each video is associated with an EF value, and additional annotations such as end-systolic volume, end-diastolic volume, and left ventricular tracings are also provided. This makes the dataset particularly suitable for sequence modeling, since the prediction target is directly tied to temporal cardiac dynamics.
+
+Compared with datasets whose primary labels are frame-level, EchoNet-Dynamic naturally supports a video-to-regression formulation. The model receives an ordered sequence of ultrasound frames and predicts a clinically meaningful scalar target. For efficiency, videos will be uniformly subsampled to a fixed number of frames, and the standard train-validation-test split will be preserved.
+
+\section{Experiment Plan}
+The experiments will be organized in four stages.
+
+First, a non-sequential baseline will be established using frame-wise spatial features followed by simple temporal averaging. This will show how much performance can be obtained without explicit sequence modeling.
+
+Second, recurrent baselines based on LSTM and GRU will be trained on the same frame embeddings. Since these are classical sequence models, they provide an important comparison point for the course context.
+
+Third, the proposed temporal Mamba model will be trained under the same input setting. This comparison will directly test whether selective state space modeling provides an effective alternative to recurrent sequence models for echocardiography video regression.
+
+Performance will be measured using mean absolute error (MAE), root mean squared error (RMSE), and Pearson correlation between predicted and ground-truth EF values. We will also report parameter count and inference cost to evaluate efficiency.
+
+\begin{thebibliography}{9}
+
+\bibitem{echonet}
+D. Ouyang, H.-Y. He, A. Ghorbani, et al.,
+``Video-based AI for beat-to-beat assessment of cardiac function,''
+\emph{Nature}, vol. 580, pp. 252--256, 2020.
+
+\bibitem{echonetweb}
+EchoNet-Dynamic,
+``A large publicly available dataset of echocardiogram videos,'' [Online].
+Available: https://echonet.github.io/dynamic/
+
+\bibitem{lstm}
+S. Hochreiter and J. Schmidhuber,
+``Long Short-Term Memory,''
+\emph{Neural Computation}, vol. 9, no. 8, pp. 1735--1780, 1997.
+
+\bibitem{mamba}
+A. Gu and T. Dao,
+``Mamba: Linear-Time Sequence Modeling with Selective State Spaces,''
+arXiv:2312.00752, 2023.
+
+\bibitem{vim}
+L. Zhu, B. Wang, et al.,
+``Vision Mamba: Efficient Visual Representation Learning with Bidirectional State Space Model,''
+arXiv:2401.09417, 2024.
+
+\bibitem{videomamba}
+K. Li, Y. Wang, et al.,
+``VideoMamba: State Space Model for Efficient Video Understanding,''
+arXiv:2403.06977, 2024.
+
+\end{thebibliography}
+
+\end{document}

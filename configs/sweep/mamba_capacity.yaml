@@ -1,0 +1,7 @@
+script: scripts/train.py
+base_overrides:
+  - model=mamba
+grid:
+  model.encoder.embed_dim: [256, 512]
+  model.sequence.expand_factor: [2, 4]
+  model.sequence.dropout: [0.0, 0.1]

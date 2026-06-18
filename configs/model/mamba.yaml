@@ -1,0 +1,10 @@
+name: mamba
+pooling: mean
+sequence:
+  type: mamba
+  n_layers: 2
+  d_state: 16
+  expand_factor: 2
+  d_conv: 4
+  dropout: 0.1
+  bidirectional: false

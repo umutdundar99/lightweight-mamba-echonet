@@ -1,0 +1,8 @@
+name: gru
+pooling: mean
+sequence:
+  type: gru
+  hidden_dim: 256
+  num_layers: 2
+  dropout: 0.2
+  bidirectional: false
