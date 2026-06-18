@@ -1,0 +1,4 @@
+type: efficientnet_b0
+pretrained: true
+finetune: full
+embed_dim: 256

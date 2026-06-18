@@ -5,6 +5,7 @@ import torch.nn as nn
 from omegaconf import DictConfig, OmegaConf
 
 from src.models.encoders.resnet_encoder import ResNetEncoder
+from src.models.encoders.torchvision_encoder import TorchvisionEncoder, supported_torchvision_encoders
 from src.models.heads.regression_head import RegressionHead
 from src.models.sequence.base import SequenceModel
 from src.models.sequence.frame_avg import FrameAverage
@@ -18,6 +19,13 @@ from src.models.sequence.pooling import TemporalPooling
 def build_encoder(cfg: DictConfig) -> ResNetEncoder:
     if cfg.type == "resnet18":
         return ResNetEncoder(pretrained=cfg.pretrained, finetune=cfg.finetune, embed_dim=cfg.embed_dim)
+    if cfg.type in supported_torchvision_encoders():
+        return TorchvisionEncoder(
+            model_name=cfg.type,
+            pretrained=cfg.pretrained,
+            finetune=cfg.finetune,
+            embed_dim=cfg.embed_dim,
+        )
     raise ValueError(f"unknown encoder type '{cfg.type}'")
 
 

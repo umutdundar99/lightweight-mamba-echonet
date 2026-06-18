@@ -7,6 +7,7 @@ from omegaconf import OmegaConf
 from src.lightning.ef_module import EFRegressionModule
 from src.models.build import build_model, build_sequence
 from src.models.encoders.resnet_encoder import ResNetEncoder
+from src.models.encoders.torchvision_encoder import TorchvisionEncoder
 from src.models.sequence.frame_avg import FrameAverage
 from src.models.sequence.pooling import TemporalPooling
 
@@ -30,6 +31,12 @@ def test_encoder_output_shape():
     encoder = ResNetEncoder(pretrained=False, embed_dim=EMBED)
     x = torch.randn(BATCH, FRAMES, CHANNELS, SIZE, SIZE)
     assert encoder(x).shape == (BATCH, FRAMES, EMBED)
+
+
+def test_lightweight_encoder_output_shape():
+    encoder = TorchvisionEncoder("mobilenet_v3_small", pretrained=False, embed_dim=256)
+    x = torch.randn(BATCH, FRAMES, CHANNELS, SIZE, SIZE)
+    assert encoder(x).shape == (BATCH, FRAMES, 256)
 
 
 def test_pooling_and_frame_average():

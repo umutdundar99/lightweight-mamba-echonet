@@ -58,6 +58,11 @@ Quick smoke run (a couple of batches, FP32):
 Common overrides: `data.num_frames=16`, `model.pooling=last`, `model.sequence.bidirectional=true`,
 `model.sequence.hidden_dim=128`, `model.encoder.finetune=freeze`, `seed=7`.
 
+Lightweight encoder presets can replace ResNet18 with smaller trainable backbones:
+`model/encoder=efficientnet_b0`, `model/encoder=mobilenet_v3_large`,
+`model/encoder=mobilenet_v3_small`, `model/encoder=mobilenet_v2`, or
+`model/encoder=shufflenet_v2_x1_0`.
+
 Experiment presets bundle a model selection: `+experiment=mamba`.
 
 ## Evaluation

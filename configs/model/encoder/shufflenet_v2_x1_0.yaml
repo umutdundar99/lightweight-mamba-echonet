@@ -1,0 +1,4 @@
+type: shufflenet_v2_x1_0
+pretrained: true
+finetune: full
+embed_dim: 256

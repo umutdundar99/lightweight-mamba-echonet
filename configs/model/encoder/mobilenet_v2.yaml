@@ -1,0 +1,4 @@
+type: mobilenet_v2
+pretrained: true
+finetune: full
+embed_dim: 256
